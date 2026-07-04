@@ -1,0 +1,3 @@
+# Force LF for shell scripts (husky hooks must not have CRLF)
+.husky/* text eol=lf
+*.sh text eol=lf

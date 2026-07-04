@@ -1,0 +1,265 @@
+"use client";
+
+import * as React from "react";
+import { IconLoader } from "@tabler/icons-react";
+import { toast } from "sonner";
+
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { AssetCatalog, CreateAssetPayload } from "@/models/asset";
+
+interface AssetModalProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** When set, the modal edits this asset; otherwise it creates a new one. */
+  editingAsset: AssetCatalog | null;
+  onSubmit: (data: CreateAssetPayload) => Promise<void>;
+}
+
+type FormState = {
+  symbol: string;
+  kind: string;
+  nameEn: string;
+  nameFa: string;
+  nameTr: string;
+  nameAr: string;
+  iconUrl: string;
+  sortOrder: string;
+  isActive: boolean;
+};
+
+const EMPTY: FormState = {
+  symbol: "",
+  kind: "crypto",
+  nameEn: "",
+  nameFa: "",
+  nameTr: "",
+  nameAr: "",
+  iconUrl: "",
+  sortOrder: "0",
+  isActive: true,
+};
+
+export function AssetModal({
+  isOpen,
+  onOpenChange,
+  editingAsset,
+  onSubmit,
+}: AssetModalProps) {
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [form, setForm] = React.useState<FormState>(EMPTY);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    if (editingAsset) {
+      setForm({
+        symbol: editingAsset.symbol,
+        kind: editingAsset.kind || "crypto",
+        nameEn: editingAsset.nameEn,
+        nameFa: editingAsset.nameFa,
+        nameTr: editingAsset.nameTr,
+        nameAr: editingAsset.nameAr,
+        iconUrl: editingAsset.iconUrl ?? "",
+        sortOrder: String(editingAsset.sortOrder ?? 0),
+        isActive: editingAsset.isActive,
+      });
+    } else {
+      setForm(EMPTY);
+    }
+  }, [isOpen, editingAsset]);
+
+  const isEditing = !!editingAsset;
+
+  const set = (key: keyof FormState, value: string | boolean) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (
+      !form.symbol.trim() ||
+      !form.nameEn.trim() ||
+      !form.nameFa.trim() ||
+      !form.nameTr.trim() ||
+      !form.nameAr.trim()
+    ) {
+      toast.error("Symbol and all four names are required.");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await onSubmit({
+        symbol: form.symbol.trim().toUpperCase(),
+        kind: form.kind,
+        nameEn: form.nameEn.trim(),
+        nameFa: form.nameFa.trim(),
+        nameTr: form.nameTr.trim(),
+        nameAr: form.nameAr.trim(),
+        iconUrl: form.iconUrl.trim(),
+        sortOrder: Number.isFinite(Number(form.sortOrder))
+          ? Number(form.sortOrder)
+          : 0,
+        isActive: form.isActive,
+      });
+      toast.success(isEditing ? "Asset updated" : "Asset created");
+      onOpenChange(false);
+    } catch (error) {
+      const message =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message || "Failed to save asset";
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{isEditing ? "Edit Asset" : "Add Asset"}</DialogTitle>
+          <DialogDescription>
+            {isEditing
+              ? "Update the asset details below."
+              : "Create a new asset for the catalog."}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="symbol">Symbol</Label>
+              <Input
+                id="symbol"
+                value={form.symbol}
+                onChange={(e) => set("symbol", e.target.value)}
+                placeholder="BTC"
+                autoCapitalize="characters"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="kind">Kind</Label>
+              <Select value={form.kind} onValueChange={(v) => set("kind", v)}>
+                <SelectTrigger id="kind">
+                  <SelectValue placeholder="Select kind" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="crypto">Crypto</SelectItem>
+                  <SelectItem value="fiat">Fiat</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="nameEn">Name (English)</Label>
+              <Input
+                id="nameEn"
+                value={form.nameEn}
+                onChange={(e) => set("nameEn", e.target.value)}
+                placeholder="Bitcoin"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nameFa">Name (Persian)</Label>
+              <Input
+                id="nameFa"
+                dir="rtl"
+                value={form.nameFa}
+                onChange={(e) => set("nameFa", e.target.value)}
+                placeholder="بیت‌کوین"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nameTr">Name (Turkish)</Label>
+              <Input
+                id="nameTr"
+                value={form.nameTr}
+                onChange={(e) => set("nameTr", e.target.value)}
+                placeholder="Bitcoin"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nameAr">Name (Arabic)</Label>
+              <Input
+                id="nameAr"
+                dir="rtl"
+                value={form.nameAr}
+                onChange={(e) => set("nameAr", e.target.value)}
+                placeholder="بيتكوين"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="sortOrder">Sort order</Label>
+              <Input
+                id="sortOrder"
+                type="number"
+                value={form.sortOrder}
+                onChange={(e) => set("sortOrder", e.target.value)}
+                placeholder="0"
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2">
+              <Label htmlFor="isActive" className="cursor-pointer">
+                Active
+              </Label>
+              <Switch
+                id="isActive"
+                checked={form.isActive}
+                onCheckedChange={(v) => set("isActive", v)}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <IconLoader className="mr-2 h-4 w-4 animate-spin" />
+                  {isEditing ? "Updating..." : "Adding..."}
+                </>
+              ) : isEditing ? (
+                "Update Asset"
+              ) : (
+                "Add Asset"
+              )}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default AssetModal;
