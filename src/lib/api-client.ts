@@ -11,6 +11,7 @@ import {
   setRefreshToken,
   updateAccessToken,
 } from "@/lib/jwt-utils";
+import { backendApiBaseFromEnv } from "@/lib/backend-api-url";
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
@@ -36,9 +37,21 @@ function shouldSkipRefresh(url: string | undefined): boolean {
   return false;
 }
 
+function apiBaseURL(): string {
+  if (typeof window === "undefined") return "/api";
+
+  const hostname = window.location.hostname;
+  const isLocal =
+    hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+
+  if (isLocal) return "/api";
+
+  return backendApiBaseFromEnv() || "/api";
+}
+
 /** No auth interceptors — used only for refresh to avoid recursion */
 const refreshClient = axios.create({
-  baseURL: "/api",
+  baseURL: apiBaseURL(),
   timeout: 30000,
   headers: { "Content-Type": "application/json" },
 });
@@ -59,7 +72,7 @@ function processQueue(error: unknown, token: string | null) {
 }
 
 const apiClient: AxiosInstance = axios.create({
-  baseURL: "/api",
+  baseURL: apiBaseURL(),
   timeout: 30000,
   headers: {
     "Content-Type": "application/json",

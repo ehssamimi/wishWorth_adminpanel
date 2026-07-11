@@ -294,11 +294,11 @@ const LoginPage = () => {
         <div className="rounded-xl overflow-hidden flex flex-col md:flex-row">
           {/* Login Form / OTP Form */}
           <div
-            className={`flex-grow-0 flex-shrink-0 basis-[486px] bg-white px-6 ${mode === "forgot-password" ? "py-[24px]" : "py-[60px]"}`}
+            className={`flex-grow-0 flex-shrink-0 basis-[486px] bg-card px-6 text-card-foreground ${mode === "forgot-password" ? "py-[24px]" : "py-[60px]"}`}
           >
             {mode === "login" ? (
               <div className="flex flex-col gap-5">
-                <h1 className="text-center font-satoshi text-3xl font-bold text-gray-900">
+                <h1 className="text-center font-satoshi text-3xl font-bold text-neutral-black_03">
                   Login
                 </h1>
                 <Form {...form}>
@@ -350,7 +350,7 @@ const LoginPage = () => {
 
                     <Button
                       type="submit"
-                      className="h-12 w-full rounded-lg bg-black px-6 py-3 font-satoshi text-base font-medium text-white transition-colors hover:bg-gray-800"
+                      className="h-12 w-full rounded-lg px-6 py-3 font-satoshi text-base font-medium"
                       disabled={isLoading}
                     >
                       {isLoading && (
@@ -376,7 +376,7 @@ const LoginPage = () => {
                   <h1 className="font-satoshi text-3xl font-bold text-neutral-black_03">
                     Reset Your Password
                   </h1>
-                  <p className="font-satoshi text-base font-normal leading-[150%] text-gray-600 max-w-md">
+                  <p className="font-satoshi text-base font-normal leading-[150%] text-text-muted max-w-md">
                     Enter your email and we&apos;ll send you instructions to set
                     a new one.
                   </p>
@@ -416,10 +416,10 @@ const LoginPage = () => {
                     />
 
                     {forgotSuccessEmail ? (
-                      <p className="text-center font-satoshi text-gray-600">
+                      <p className="text-center font-satoshi text-text-muted">
                         {`Didn't get an email?`}{" "}
                         {forgotResendTimer > 0 ? (
-                          <span className="text-gray-400">
+                          <span className="text-text-muted/70">
                             Resend in {forgotResendTimer}s
                           </span>
                         ) : (
@@ -439,7 +439,7 @@ const LoginPage = () => {
                     <div className="flex w-full flex-col gap-2">
                       <Button
                         type="submit"
-                        className="w-full font-satoshi text-base h-12 bg-black text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 transition-colors disabled:bg-gray-200 disabled:text-gray-400 disabled:hover:bg-gray-200"
+                        className="w-full font-satoshi text-base h-12 py-3 px-6 rounded-lg font-semibold disabled:bg-muted disabled:text-muted-foreground disabled:hover:bg-muted"
                         disabled={forgotSubmitDisabled}
                       >
                         {isForgotSending && (
@@ -450,7 +450,7 @@ const LoginPage = () => {
                       <Button
                         type="button"
                         variant="outline"
-                        className="w-full font-satoshi text-base h-12 rounded-lg border-gray-300 bg-white font-semibold text-neutral-black_03 hover:bg-gray-50"
+                        className="w-full font-satoshi text-base h-12 rounded-lg border-border-muted bg-surface font-semibold text-neutral-black_03 hover:bg-surface-muted"
                         onClick={handleBackFromForgotPassword}
                       >
                         {forgotSuccessEmail
@@ -474,7 +474,9 @@ const LoginPage = () => {
                           />
                         </div>
                         <div className="min-w-0 flex-1 font-satoshi text-sm leading-normal text-gray-700">
-                          <p className="font-bold text-gray-900">Success!</p>
+                          <p className="font-bold text-neutral-black_03">
+                            Success!
+                          </p>
                           <p className="mt-1">
                             We have sent you an email to{" "}
                             <span className="font-bold">
@@ -492,16 +494,16 @@ const LoginPage = () => {
               <div className="space-y-6">
                 <button
                   onClick={handleBackToLogin}
-                  className="flex items-center text-gray-600 hover:text-gray-900 transition-colors mb-4"
+                  className="flex items-center text-text-muted hover:text-text-main transition-colors mb-4"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Back to Sign In
                 </button>
 
-                <h1 className="text-3xl font-bold text-gray-900">
+                <h1 className="text-3xl font-bold text-neutral-black_03">
                   Confirm Email
                 </h1>
-                <p className="text-gray-600">
+                <p className="text-text-muted">
                   A verification code has been sent to{" "}
                   <span className="font-medium">{email}</span>
                 </p>
@@ -519,16 +521,18 @@ const LoginPage = () => {
                       margin: "8px",
                       fontSize: "1rem",
                       borderRadius: 4,
-                      border: "2px solid #F5F5F5",
+                      border: "2px solid var(--border-soft)",
+                      background: "var(--surface)",
+                      color: "var(--neutral-3)",
                     }}
                   />
                 </div>
                 {otpError && <p className="text-sm text-red-500">{otpError}</p>}
 
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-text-muted">
                   {`Didn't get an email?`}{" "}
                   {resendTimer > 0 ? (
-                    <span className="text-gray-400">
+                    <span className="text-text-muted/70">
                       Resend in {resendTimer}s
                     </span>
                   ) : (
@@ -545,7 +549,7 @@ const LoginPage = () => {
                   <Button
                     onClick={handleVerifyOtp}
                     disabled={isLoading}
-                    className="bg-black text-white py-3 px-6 rounded-full font-medium hover:bg-gray-800 transition-colors"
+                    className="py-3 px-6 rounded-full font-medium"
                   >
                     {isLoading && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -562,7 +566,7 @@ const LoginPage = () => {
       {/* Footer */}
       <footer className="py-6 mt-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-gray-400 text-sm">
+          <p className="text-text-muted text-sm">
             © 2026 WishWorth. All rights reserved
           </p>
         </div>

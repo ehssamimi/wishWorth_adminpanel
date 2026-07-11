@@ -53,7 +53,7 @@ const FormItemInputFields = React.forwardRef<
       <div className="relative">
         {leftIcon ? (
           <span
-            className="pointer-events-none absolute left-3 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-gray-500 [&_svg]:size-5"
+            className="pointer-events-none absolute left-3 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-text-muted [&_svg]:size-5"
             aria-hidden
           >
             {leftIcon}
@@ -72,8 +72,8 @@ const FormItemInputFields = React.forwardRef<
           }
           aria-invalid={!!error}
           className={cn(
-            "hide-native-password-reveal w-full h-10 rounded-lg border border-gray-300 bg-surface px-3 text-sm text-gray-600 shadow-form-field outline-none transition-[color,box-shadow,border-color]",
-            "placeholder:font-satoshi placeholder:text-base placeholder:font-normal placeholder:not-italic placeholder:leading-[130%] placeholder:text-gray-500 placeholder:opacity-100",
+            "hide-native-password-reveal w-full h-10 rounded-lg border border-border-muted bg-surface px-3 text-sm text-text-main shadow-form-field outline-none transition-[color,box-shadow,border-color]",
+            "placeholder:font-satoshi placeholder:text-base placeholder:font-normal placeholder:not-italic placeholder:leading-[130%] placeholder:text-text-muted placeholder:opacity-100",
             "focus:border-brand focus:shadow-form-field focus:ring-2 focus:ring-brand/20",
             "aria-invalid:border-error-300 aria-invalid:shadow-form-field aria-invalid:ring-2 aria-invalid:ring-error-300/20",
             leftIcon ? "pl-10" : "",
@@ -87,7 +87,7 @@ const FormItemInputFields = React.forwardRef<
             type="button"
             variant="ghost"
             size="sm"
-            className="absolute right-0 top-0 flex h-form-field w-10 shrink-0 items-center justify-center p-0 text-gray-500 hover:bg-transparent hover:text-gray-600 [&_svg]:size-5"
+            className="absolute right-0 top-0 flex h-form-field w-10 shrink-0 items-center justify-center p-0 text-text-muted hover:bg-transparent hover:text-text-main [&_svg]:size-5"
             onClick={() => setShowPassword((prev) => !prev)}
             disabled={!canTogglePassword}
             aria-label={showPassword ? "Hide password" : "Show password"}
@@ -100,7 +100,7 @@ const FormItemInputFields = React.forwardRef<
           </Button>
         ) : rightIcon ? (
           <span
-            className="pointer-events-none absolute right-3 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-gray-500 [&_svg]:size-5"
+            className="pointer-events-none absolute right-3 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-text-muted [&_svg]:size-5"
             aria-hidden
           >
             {rightIcon}
