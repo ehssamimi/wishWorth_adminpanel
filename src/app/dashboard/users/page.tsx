@@ -34,7 +34,7 @@ export default function UsersPage() {
         accessorKey: "name",
         header: "Name",
         cell: ({ row }) => (
-          <span className="font-satoshi text-sm font-bold text-black">
+          <span className="font-satoshi text-sm font-bold text-foreground">
             {row.original.name}
           </span>
         ),

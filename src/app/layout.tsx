@@ -56,8 +56,8 @@ const satoshi = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Instastylin Admin Panel",
-  description: "Instastylin admin dashboard",
+  title: "WishWorth Admin Panel",
+  description: "WishWorth admin dashboard — net-worth tracker + wishlist",
   manifest: "/logo/manifest.json",
   icons: {
     icon: [
@@ -77,12 +77,15 @@ export const metadata: Metadata = {
   },
   other: {
     "msapplication-config": "/logo/browserconfig.xml",
-    "msapplication-TileColor": "#ffffff",
+    "msapplication-TileColor": "#121410",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0c05" },
+  ],
 };
 
 export default function RootLayout({

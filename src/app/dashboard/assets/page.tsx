@@ -63,35 +63,22 @@ export default function AssetsPage() {
         accessorKey: "symbol",
         header: "Symbol",
         cell: ({ row }) => (
-          <span className="font-satoshi text-sm font-bold text-black">
+          <span className="font-satoshi text-sm font-bold text-foreground">
             {row.original.symbol}
           </span>
         ),
       },
       {
-        accessorKey: "kind",
-        header: "Kind",
+        accessorKey: "unitPrice",
+        header: "Unit price",
         cell: ({ row }) => (
-          <Badge
-            variant={row.original.kind === "crypto" ? "default" : "secondary"}
-          >
-            {row.original.kind}
-          </Badge>
+          <span className="tabular-nums">
+            {row.original.unitPrice?.toLocaleString(undefined, {
+              maximumFractionDigits: 8,
+            }) ?? 0}
+          </span>
         ),
       },
-      { accessorKey: "nameEn", header: "English" },
-      {
-        accessorKey: "nameFa",
-        header: "Persian",
-        cell: ({ row }) => <span dir="rtl">{row.original.nameFa}</span>,
-      },
-      { accessorKey: "nameTr", header: "Turkish" },
-      {
-        accessorKey: "nameAr",
-        header: "Arabic",
-        cell: ({ row }) => <span dir="rtl">{row.original.nameAr}</span>,
-      },
-      { accessorKey: "sortOrder", header: "Order" },
       {
         accessorKey: "isActive",
         header: "Status",
@@ -110,7 +97,7 @@ export default function AssetsPage() {
             <button
               type="button"
               onClick={() => openEdit(row.original)}
-              className="flex size-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-muted hover:text-gray-900"
+              className="flex size-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-muted hover:text-gray-900 dark:hover:text-foreground"
               aria-label={`Edit ${row.original.symbol}`}
             >
               <Pencil className="size-4" />

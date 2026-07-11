@@ -273,9 +273,17 @@ const LoginPage = () => {
           <Link href="/" className="flex justify-center items-center ">
             <Image
               src="/logo.svg"
-              alt="Insta Styling"
+              alt="WishWorth"
               width={180}
-              height={32}
+              height={45}
+              className="dark:hidden"
+            />
+            <Image
+              src="/logo-dark.svg"
+              alt="WishWorth"
+              width={180}
+              height={45}
+              className="hidden dark:block"
             />
           </Link>
         </div>
@@ -555,7 +563,7 @@ const LoginPage = () => {
       <footer className="py-6 mt-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-gray-400 text-sm">
-            © 2026 insta styling. all rights reserved
+            © 2026 WishWorth. All rights reserved
           </p>
         </div>
       </footer>

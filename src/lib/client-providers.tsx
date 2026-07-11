@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { PropsWithChildren } from "react";
+import { ThemeProvider } from "next-themes";
 
 const Providers = dynamic(() => import("@/lib/provider"), {
   ssr: false,
@@ -15,9 +16,16 @@ const Toaster = dynamic(
 
 export default function ClientProviders({ children }: PropsWithChildren) {
   return (
-    <Providers>
-      {children}
-      <Toaster />
-    </Providers>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+      <Providers>
+        {children}
+        <Toaster />
+      </Providers>
+    </ThemeProvider>
   );
 }

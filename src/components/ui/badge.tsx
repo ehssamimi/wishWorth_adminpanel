@@ -19,7 +19,7 @@ const badgeVariants = cva(
           "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         /** Figma: Success/500 bg + Success/25 text — pill, 11px Bold */
         success:
-          "rounded-full border-transparent bg-success-500 px-4 py-1 font-satoshi text-[11px] font-bold text-success-25 [a&]:hover:bg-success-500/90",
+          "rounded-full border-transparent bg-brand-400 px-4 py-1 font-satoshi text-[11px] font-bold text-brand-900 [a&]:hover:bg-brand-400/90",
         /** Figma: Warning/500 bg + Success/25 text — pill, 11px Bold */
         scheduled:
           "rounded-full border-transparent bg-warning-500 px-4 py-1 font-satoshi text-[11px] font-bold text-success-25 [a&]:hover:bg-warning-500/90",

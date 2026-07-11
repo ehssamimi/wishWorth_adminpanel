@@ -32,12 +32,12 @@ export const headerActionButtonVariants = cva(
           "hover:bg-error-600/92 hover:border-error-600/92",
         ],
         primary: [
-          "border border-black-100 bg-black-100 text-white",
-          "hover:bg-black-100/92 hover:border-black-100/92",
+          "border border-primary bg-primary text-primary-foreground",
+          "hover:bg-primary/90 hover:border-primary/90",
         ],
         neutral: [
           "border border-gray-500 bg-transparent text-black-100",
-          "hover:bg-gray-50",
+          "hover:bg-gray-50 dark:hover:bg-white/10",
         ],
         errorSoft: [
           "border border-error-300 bg-transparent text-error-600",

@@ -3,6 +3,7 @@ export interface AssetCatalog {
   id: string;
   symbol: string;
   kind: "crypto" | "fiat" | string;
+  unitPrice: number;
   nameEn: string;
   nameFa: string;
   nameTr: string;
@@ -18,6 +19,7 @@ export interface AssetCatalog {
 export interface CreateAssetPayload {
   symbol: string;
   kind: string;
+  unitPrice?: number;
   nameEn: string;
   nameFa: string;
   nameTr: string;

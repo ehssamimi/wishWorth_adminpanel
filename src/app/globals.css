@@ -2,6 +2,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -62,12 +64,12 @@
   --color-black_03: #141111;
   --color-greyscale-100: #f5f5f5;
   --color-greyscale-600: #757575;
-  --color-neutral-black_01: #4f4f4f;
-  --color-neutral-black_02: #282828;
-  --color-neutral-black_03: #141111;
-  /* Breadcrumb / deemphasis (alias-friendly names) */
-  --color-black-40: rgba(0, 0, 0, 0.4);
-  --color-black-100: #000000;
+  --color-neutral-black_01: var(--neutral-1);
+  --color-neutral-black_02: var(--neutral-2);
+  --color-neutral-black_03: var(--neutral-3);
+  /* Breadcrumb / deemphasis (alias-friendly names, theme-aware) */
+  --color-black-40: var(--black-40);
+  --color-black-100: var(--black-100);
 
   /* Gray palette */
   --color-gray-25: #fdfdfd;
@@ -82,18 +84,18 @@
   --color-gray-800: #252b37;
   --color-gray-900: #101828;
 
-  /* Brand palette */
-  --color-brand-25: #fbfaf6;
-  --color-brand-50: #f5f2e6;
-  --color-brand-100: #eee8d1;
-  --color-brand-200: #e2d9b0;
-  --color-brand-300: #d4c88f;
-  --color-brand-400: #c4b36e;
-  --color-brand-500: #b09c52;
-  --color-brand-600: #9a8545;
-  --color-brand-700: #7e6c3a;
-  --color-brand-800: #5f522c;
-  --color-brand-900: #3f361f;
+  /* Brand palette — WishWorth lime (#c3f400) */
+  --color-brand-25: #fcfee9;
+  --color-brand-50: #f8fdd3;
+  --color-brand-100: #eefba6;
+  --color-brand-200: #e2f867;
+  --color-brand-300: #d4f62e;
+  --color-brand-400: #c3f400;
+  --color-brand-500: #a9d400;
+  --color-brand-600: #86a900;
+  --color-brand-700: #66810a;
+  --color-brand-800: #46590a;
+  --color-brand-900: #283500;
 
   /* Error palette */
   --color-error-25: #fff8fa;
@@ -138,18 +140,18 @@
   --color-success: var(--color-success-500);
   --color-danger-600: var(--color-error-600);
 
-  /* Semantic theme layer */
-  --color-bg-main: #f7f6f2;
-  --color-surface: #ffffff;
-  --color-surface-muted: var(--color-buffer-100);
-  --color-surface-soft: var(--color-gray-50);
-  --color-border-soft: var(--color-buffer-100);
-  --color-border-muted: var(--color-buffer-200);
-  --color-text-main: var(--color-neutral-black_02);
-  --color-text-muted: var(--color-gray-600);
-  --color-brand: var(--color-brand-600);
-  --color-brand-strong: var(--color-brand-700);
-  --color-brand-soft: var(--color-brand-100);
+  /* Semantic theme layer (theme-aware — values live in :root / .dark) */
+  --color-bg-main: var(--bg-main);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-soft: var(--surface-soft);
+  --color-border-soft: var(--border-soft);
+  --color-border-muted: var(--border-muted);
+  --color-text-main: var(--neutral-2);
+  --color-text-muted: var(--text-muted-var);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
 
   /* Form controls (matches Greyscale-300 border + spec shadow/height) */
   --radius-form-field: 8px;
@@ -172,39 +174,110 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #c3f400;
+  --primary-foreground: #283500;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent: #f8fdd3;
+  --accent-foreground: #46590a;
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
+  --ring: #a9d400;
+  --chart-1: #86a900;
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: #fff;
-  --sidebar-foreground: var(--color-neutral-black_01, #4f4f4f);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: #fff;
-  --sidebar-accent: var(--color-buffer-100, #eeecf9);
-  --sidebar-accent-foreground: var(--color-buffer-600, #7967cb);
+  --sidebar-foreground: var(--neutral-1);
+  --sidebar-primary: #283500;
+  --sidebar-primary-foreground: #eefba6;
+  --sidebar-accent: #f4fbd2;
+  --sidebar-accent-foreground: #66810a;
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-ring: #a9d400;
 
   /* Match design-spec names; keep in sync with @theme --color-black-* */
   --black-40: rgba(0, 0, 0, 0.4);
   --black-100: #000;
+
+  /* Neutral text scale (flips in dark mode) */
+  --neutral-1: #4f4f4f;
+  --neutral-2: #282828;
+  --neutral-3: #141111;
+
+  /* Semantic theme layer — light */
+  --bg-main: #f8f9f2;
+  --surface: #ffffff;
+  --surface-muted: #eef3da;
+  --surface-soft: #fafafa;
+  --border-soft: #edf3d8;
+  --border-muted: #dfe9bd;
+  --text-muted-var: #535862;
+  --brand: #86a900;
+  --brand-strong: #66810a;
+  --brand-soft: #eefba6;
+}
+
+.dark {
+  --background: #0a0c05;
+  --foreground: #f4f6ec;
+  --card: #111508;
+  --card-foreground: #f4f6ec;
+  --popover: #111508;
+  --popover-foreground: #f4f6ec;
+  --primary: #c3f400;
+  --primary-foreground: #283500;
+  --secondary: #1a2010;
+  --secondary-foreground: #f4f6ec;
+  --muted: #1a2010;
+  --muted-foreground: #a3ab94;
+  --accent: #1e2611;
+  --accent-foreground: #c3f400;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.15);
+  --ring: #a9d400;
+  --chart-1: #c3f400;
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: #111508;
+  --sidebar-foreground: #d6dcc6;
+  --sidebar-primary: #c3f400;
+  --sidebar-primary-foreground: #283500;
+  --sidebar-accent: #1e2611;
+  --sidebar-accent-foreground: #c3f400;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #a9d400;
+
+  --black-40: rgba(255, 255, 255, 0.45);
+  --black-100: #ffffff;
+
+  --neutral-1: #c9cbc0;
+  --neutral-2: #e6e8de;
+  --neutral-3: #f4f6ec;
+
+  /* Semantic theme layer — dark (matches Flutter AppColors) */
+  --bg-main: #0a0c05;
+  --surface: #111508;
+  --surface-muted: #1a2010;
+  --surface-soft: #161b0c;
+  --border-soft: #222916;
+  --border-muted: #2e3a17;
+  --text-muted-var: #a3ab94;
+  --brand: #c3f400;
+  --brand-strong: #a9d400;
+  --brand-soft: #283500;
 }
 
 body {
-  color: #121712;
+  background: var(--background);
+  color: var(--foreground);
 }
 
 @layer base {
@@ -224,7 +297,7 @@ body {
    * Composes: rounded-xl border border-gray-100 bg-white p-4 shadow-panel
    */
   .admin-panel-surface {
-    @apply rounded-xl border border-gray-100 bg-white p-4 shadow-panel;
+    @apply rounded-xl border border-gray-100 bg-white p-4 shadow-panel dark:border-border dark:bg-card;
   }
 
   /**

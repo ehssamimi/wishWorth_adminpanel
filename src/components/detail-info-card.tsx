@@ -64,7 +64,7 @@ export function DetailInfoCard({
   return (
     <div
       className={cn(
-        "min-h-16 rounded-[12px] border-2 border-gray-100 bg-white p-3 shadow-panel",
+        "min-h-16 rounded-[12px] border-2 border-gray-100 bg-white p-3 shadow-panel dark:border-border dark:bg-card",
         className
       )}
     >
@@ -73,8 +73,10 @@ export function DetailInfoCard({
           <div className="flex shrink-0 items-start pt-0.5">{leading}</div>
         ) : null}
         <div className="min-w-0 flex-1">
-          <p className="font-satoshi text-xs font-bold text-black">{label}</p>
-          <div className=" mt-1 flex min-w-0 items-start gap-1 font-satoshi text-sm font-normal text-gray-700">
+          <p className="font-satoshi text-xs font-bold text-foreground">
+            {label}
+          </p>
+          <div className=" mt-1 flex min-w-0 items-start gap-1 font-satoshi text-sm font-normal text-gray-700 dark:text-foreground/80">
             {valueIcon ? (
               <span className="mt-0.5 flex shrink-0 items-center text-gray-400 [&_svg]:size-4">
                 {valueIcon}
@@ -107,7 +109,7 @@ export function DetailSectionCard({
   return (
     <section
       className={cn(
-        "rounded-[12px] border border-gray-100 bg-white px-4 py-5 shadow-panel",
+        "rounded-[12px] border border-gray-100 bg-white px-4 py-5 shadow-panel dark:border-border dark:bg-card",
         className
       )}
     >

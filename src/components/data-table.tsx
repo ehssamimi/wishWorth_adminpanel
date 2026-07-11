@@ -296,11 +296,11 @@ export function DataTable({
         <div
           className={cn(
             "relative overflow-hidden",
-            embedded ? "bg-transparent" : "rounded-lg bg-white"
+            embedded ? "bg-transparent" : "rounded-lg bg-white dark:bg-card"
           )}
         >
           {isUpdating && (
-            <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/50 backdrop-blur-[1px]">
+            <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/50 backdrop-blur-[1px] dark:bg-black/40">
               <IconLoader className="animate-spin size-8 text-brown-600" />
             </div>
           )}
@@ -325,8 +325,9 @@ export function DataTable({
                     <TableRow
                       key={headerGroup.id}
                       className={cn(
-                        "border-b border-gray-100",
-                        headerTone === "plain" && "border-gray-200"
+                        "border-b border-gray-100 dark:border-border",
+                        headerTone === "plain" &&
+                          "border-gray-200 dark:border-border"
                       )}
                     >
                       {displayDragHandle && (
@@ -334,7 +335,7 @@ export function DataTable({
                           className={cn(
                             "w-12",
                             headerTone === "plain"
-                              ? "bg-white"
+                              ? "bg-white dark:bg-card"
                               : "bg-brown-600/10",
                             index === groups.length - 1 && !embedded
                               ? "rounded-bl-lg"
@@ -347,11 +348,11 @@ export function DataTable({
                         const sortDirection = header.column.getIsSorted();
                         const headBg =
                           headerTone === "plain"
-                            ? "bg-white"
+                            ? "bg-white dark:bg-card"
                             : "bg-brown-600/10";
                         const headHover =
                           headerTone === "plain"
-                            ? "hover:bg-gray-50/80"
+                            ? "hover:bg-gray-50/80 dark:hover:bg-muted/60"
                             : "hover:bg-brown-600/20";
                         return (
                           <TableHead
@@ -372,7 +373,7 @@ export function DataTable({
                             }
                           >
                             {header.isPlaceholder ? null : (
-                              <div className="flex items-center gap-2 font-satoshi text-xs font-bold text-black not-italic">
+                              <div className="flex items-center gap-2 font-satoshi text-xs font-bold text-foreground not-italic">
                                 {flexRender(
                                   header.column.columnDef.header,
                                   header.getContext()
@@ -410,7 +411,7 @@ export function DataTable({
                     <TableRow>
                       <TableCell
                         colSpan={columns.length + (displayDragHandle ? 1 : 0)}
-                        className="h-24 text-center font-satoshi text-xs font-normal text-gray-700"
+                        className="h-24 text-center font-satoshi text-xs font-normal text-gray-700 dark:text-muted-foreground"
                       >
                         No results.
                       </TableCell>
@@ -438,7 +439,7 @@ export function DataTable({
 
             const navBtnClass =
               "flex h-8 w-8 items-center justify-center text-gray-500 transition-colors " +
-              "hover:bg-muted hover:text-gray-900 " +
+              "hover:bg-muted hover:text-gray-900 dark:hover:text-foreground " +
               "disabled:pointer-events-none disabled:opacity-35";
 
             return (

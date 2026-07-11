@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { backendApiBaseFromEnv } from "@/lib/backend-api-url";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function toReachable(url: string): string {
+  return url.replace("://localhost", "://127.0.0.1");
+}
 
 /**
- * Proxy for auth requests. Forwards /api/auth/* from the browser to the NestJS
- * backend at `${NEXT_PUBLIC_API_URL}/api/auth/*`, passing the Authorization
- * header through. Mirrors the /api/admin/[...slug] proxy.
+ * Proxy for auth requests → NestJS `${NEXT_PUBLIC_API_URL}/api/auth/*`.
+ * (Admin login now uses /admin/auth via the admin proxy; kept for compatibility.)
  */
 async function handler(request: Request, slug: string[], method: string) {
   const apiBase = backendApiBaseFromEnv();
@@ -21,33 +25,39 @@ async function handler(request: Request, slug: string[], method: string) {
   const qs = new URLSearchParams(new URL(request.url).searchParams);
   qs.delete("slug");
   const q = qs.toString();
-  const url = `${apiBase}${path}${q ? "?" + q : ""}`;
+  const url = toReachable(`${apiBase}${path}${q ? "?" + q : ""}`);
 
   const auth = request.headers.get("authorization");
+  const hasBody = method === "POST" || method === "PUT" || method === "PATCH";
 
-  const res = await fetch(url, {
-    method,
-    headers: {
-      Accept: "application/json",
-      ...(auth ? { Authorization: auth } : {}),
-      ...(method === "POST" || method === "PUT" || method === "PATCH"
-        ? { "Content-Type": "application/json" }
-        : {}),
-    },
-    body:
-      method === "POST" || method === "PUT" || method === "PATCH"
-        ? await request.text()
-        : undefined,
-    cache: "no-store",
-  });
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: {
+        Accept: "application/json",
+        ...(auth ? { Authorization: auth } : {}),
+        ...(hasBody ? { "Content-Type": "application/json" } : {}),
+      },
+      body: hasBody ? await request.text() : undefined,
+      cache: "no-store",
+    });
 
-  const text = await res.text();
-  return new NextResponse(text, {
-    status: res.status,
-    headers: {
-      "Content-Type": res.headers.get("Content-Type") ?? "application/json",
-    },
-  });
+    const text = await res.text();
+    return new NextResponse(text, {
+      status: res.status,
+      headers: {
+        "Content-Type": res.headers.get("Content-Type") ?? "application/json",
+      },
+    });
+  } catch {
+    return NextResponse.json(
+      {
+        success: false,
+        message: `Could not reach the API at ${apiBase}. Is the backend running?`,
+      },
+      { status: 502 }
+    );
+  }
 }
 
 export async function GET(

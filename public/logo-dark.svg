@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160">
+  <rect width="160" height="160" rx="36" fill="#121410"/>
+  <g transform="scale(0.3125)">
+    <polyline points="84,196 160,368 238,232 314,360 382,190" fill="none" stroke="#c3f400" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M416 52 C425 105 447 127 500 136 C447 145 425 167 416 220 C407 167 385 145 332 136 C385 127 407 105 416 52 Z" fill="#c3f400"/>
+    <path d="M148 81 C152 103 161 112 183 116 C161 120 152 129 148 151 C144 129 135 120 113 116 C135 112 144 103 148 81 Z" fill="#c3f400" opacity="0.45"/>
+  </g>
+  <text x="192" y="112" font-family="Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="76" font-weight="800" font-style="italic" fill="#c3f400">WishWorth</text>
+</svg>

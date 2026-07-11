@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { getHeaderBreadcrumbs } from "@/config/breadcrumbs";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -65,10 +66,17 @@ export function SiteHeader() {
             >
               <Image
                 src="/logo.svg"
-                alt="Insta Styling"
+                alt="WishWorth"
                 width={180}
-                height={32}
-                className="h-6 w-auto lg:h-8"
+                height={45}
+                className="h-6 w-auto lg:h-8 dark:hidden"
+              />
+              <Image
+                src="/logo-dark.svg"
+                alt="WishWorth"
+                width={180}
+                height={45}
+                className="hidden h-6 w-auto lg:h-8 dark:block"
               />
             </Link>
           </div>
@@ -80,12 +88,15 @@ export function SiteHeader() {
             </div>
           )}
 
-          <h1 className="ml-auto flex shrink-0 items-center text-base font-semibold text-neutral-black_03 lg:text-lg">
-            Admin
-            <span className="ml-1 text-[10px] text-gray-300 lg:text-xs">
-              (v-0.0.13)
-            </span>
-          </h1>
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            <ThemeToggle />
+            <h1 className="flex items-center text-base font-semibold text-neutral-black_03 lg:text-lg">
+              Admin
+              <span className="ml-1 text-[10px] text-gray-300 lg:text-xs">
+                (v-0.0.13)
+              </span>
+            </h1>
+          </div>
         </div>
 
         {/* Breadcrumb row — mobile only, sits below the logo */}

@@ -86,7 +86,7 @@ export function ConfirmDialog({
           />
         </div>
         <DialogHeader className="w-full  text-center sm:text-center">
-          <DialogTitle className="font-satoshi text-xl font-bold text-black  ">
+          <DialogTitle className="font-satoshi text-xl font-bold text-foreground  ">
             {title}
           </DialogTitle>
           <DialogDescription className="font-satoshi text-base  not-first: leading-relaxed text-gray-500">

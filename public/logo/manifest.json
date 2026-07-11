@@ -1,10 +1,10 @@
 {
-  "name": "Instastylin Admin Panel",
-  "short_name": "Instastylin",
+  "name": "WishWorth Admin Panel",
+  "short_name": "WishWorth",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#0a0c05",
+  "theme_color": "#c3f400",
   "icons": [
     {
       "src": "/logo/android-icon-36x36.png",

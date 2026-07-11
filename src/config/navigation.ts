@@ -2,6 +2,7 @@ import type { ComponentType, SVGProps } from "react";
 import { DashboardIcon } from "@/components/icons/dashboard-icon";
 import { AssetsNavIcon } from "@/components/icons/assets-nav-icon";
 import { CustomersNavIcon } from "@/components/icons/customers-nav-icon";
+import { WishesNavIcon } from "@/components/icons/wishes-nav-icon";
 
 export interface NavMainItem {
   title: string;
@@ -30,6 +31,12 @@ export const navMainAdmin: NavMainItem[] = [
     pageTitle: "Assets",
     url: "/dashboard/assets",
     icon: AssetsNavIcon,
+  },
+  {
+    title: "Wishes",
+    pageTitle: "Wishes",
+    url: "/dashboard/wishes",
+    icon: WishesNavIcon,
   },
 ];
 

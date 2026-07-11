@@ -16,6 +16,7 @@ type RetryableRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
 const SKIP_REFRESH_PATHS = new Set([
   "/auth/login",
+  "/admin/auth/login",
   "/auth/refresh-token",
   "/auth/verify-email-otp",
   "/auth/resend-email-otp",

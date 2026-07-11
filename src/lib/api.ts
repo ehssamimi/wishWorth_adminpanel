@@ -91,7 +91,7 @@ export function getApiErrorMessage(e: unknown): string {
 // Authentication specific API calls
 export const authApi = {
   login: async (credentials: { email: string; password: string }) => {
-    return api.post<BackendAuthResponse>("/auth/login", credentials);
+    return api.post<BackendAuthResponse>("/admin/auth/login", credentials);
   },
 
   signup: async (data: {
@@ -197,6 +197,39 @@ export const usersApi = {
   remove: async (id: string): Promise<{ success: boolean; id: string }> => {
     return api.delete<{ success: boolean; id: string }>(
       `/admin/users/${encodeURIComponent(id)}`
+    );
+  },
+};
+
+/** Admin wishes CRUD (→ NestJS /api/admin/wishes). */
+export const wishesApi = {
+  list: async (): Promise<import("@/models/wish").AdminWish[]> => {
+    const data = await api.get<unknown>("/admin/wishes");
+    return Array.isArray(data)
+      ? (data as import("@/models/wish").AdminWish[])
+      : [];
+  },
+  create: async (
+    payload: import("@/models/wish").CreateWishPayload
+  ): Promise<import("@/models/wish").AdminWish> => {
+    return api.post<import("@/models/wish").AdminWish>(
+      "/admin/wishes",
+      payload
+    );
+  },
+  update: async (
+    userId: string,
+    id: string,
+    payload: import("@/models/wish").UpdateWishPayload
+  ): Promise<import("@/models/wish").AdminWish> => {
+    return api.patch<import("@/models/wish").AdminWish>(
+      `/admin/wishes/${encodeURIComponent(userId)}/${encodeURIComponent(id)}`,
+      payload
+    );
+  },
+  remove: async (userId: string, id: string): Promise<{ success: boolean }> => {
+    return api.delete<{ success: boolean }>(
+      `/admin/wishes/${encodeURIComponent(userId)}/${encodeURIComponent(id)}`
     );
   },
 };

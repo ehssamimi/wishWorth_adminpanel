@@ -37,6 +37,7 @@ interface AssetModalProps {
 type FormState = {
   symbol: string;
   kind: string;
+  unitPrice: string;
   nameEn: string;
   nameFa: string;
   nameTr: string;
@@ -49,6 +50,7 @@ type FormState = {
 const EMPTY: FormState = {
   symbol: "",
   kind: "crypto",
+  unitPrice: "0",
   nameEn: "",
   nameFa: "",
   nameTr: "",
@@ -73,6 +75,7 @@ export function AssetModal({
       setForm({
         symbol: editingAsset.symbol,
         kind: editingAsset.kind || "crypto",
+        unitPrice: String(editingAsset.unitPrice ?? 0),
         nameEn: editingAsset.nameEn,
         nameFa: editingAsset.nameFa,
         nameTr: editingAsset.nameTr,
@@ -108,6 +111,9 @@ export function AssetModal({
       await onSubmit({
         symbol: form.symbol.trim().toUpperCase(),
         kind: form.kind,
+        unitPrice: Number.isFinite(Number(form.unitPrice))
+          ? Number(form.unitPrice)
+          : 0,
         nameEn: form.nameEn.trim(),
         nameFa: form.nameFa.trim(),
         nameTr: form.nameTr.trim(),
@@ -166,6 +172,20 @@ export function AssetModal({
                   <SelectItem value="fiat">Fiat</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="unitPrice">Unit price (USD)</Label>
+              <Input
+                id="unitPrice"
+                type="number"
+                step="any"
+                value={form.unitPrice}
+                onChange={(e) => set("unitPrice", e.target.value)}
+                placeholder="0"
+              />
             </div>
           </div>
 

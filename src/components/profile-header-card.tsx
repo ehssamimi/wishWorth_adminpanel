@@ -109,7 +109,7 @@ export function ProfileHeaderCard({
             {items.map((item, index) => (
               <div
                 key={index}
-                className="flex h-[112px] flex-1 flex-col items-start justify-between rounded-[12px] border border-[#F5F5F5] bg-white p-4 shadow-panel"
+                className="flex h-[112px] flex-1 flex-col items-start justify-between rounded-[12px] border border-[#F5F5F5] bg-white p-4 shadow-panel dark:border-border dark:bg-card"
               >
                 <p className="font-satoshi text-sm text-gray-500">
                   {item.label ?? "No activity yet"}
