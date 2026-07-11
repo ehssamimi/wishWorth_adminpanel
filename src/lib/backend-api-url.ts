@@ -8,10 +8,16 @@
  */
 export function normalizeBackendApiOrigin(raw: string | undefined): string {
   if (!raw?.trim()) return "";
-  const s = raw.trim().replace(/\/+$/, "");
-  const forParse = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(s) ? s : `http://${s}`;
+  const s = raw
+    .trim()
+    .replace(/^=+/, "")
+    .replace(/^(https?)\/\//i, "$1://")
+    .replace(/\/+$/, "");
+  const hasProtocol = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(s);
+  const forParse = hasProtocol ? s : `http://${s}`;
   try {
     const u = new URL(forParse);
+    if (!u.hostname || u.hostname.includes("=")) return "";
     const path = u.pathname.replace(/\/+$/, "");
     if (path === "/api") {
       u.pathname = "";
