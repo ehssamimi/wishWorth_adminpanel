@@ -14,8 +14,17 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { ChevronRight } from "lucide-react";
 
 import { SidebarGroup, SidebarGroupContent } from "@/components/ui/sidebar";
 import { matchNavItem, navMainAdmin } from "@/config/navigation";
@@ -78,6 +87,61 @@ export function AppSidebar({
               {navItems.map((item) => {
                 const href = normalize(item.url);
                 const isActive = href === activeHref;
+
+                // Collapsible section (e.g. "Base Data"): collapsed by
+                // default, auto-opened when one of its children is active.
+                if (item.children?.length) {
+                  const hasActiveChild = item.children.some(
+                    (child) => normalize(child.url) === activeHref
+                  );
+                  return (
+                    <Collapsible
+                      key={item.title}
+                      asChild
+                      defaultOpen={hasActiveChild}
+                      className="group/collapsible"
+                    >
+                      <SidebarMenuItem>
+                        <CollapsibleTrigger asChild>
+                          <SidebarMenuButton
+                            tooltip={item.title}
+                            className="gap-3 py-6 font-normal !text-gray-500 [&>svg]:!size-6"
+                          >
+                            {item.icon && <item.icon />}
+                            <span>{item.title}</span>
+                            <ChevronRight className="ml-auto !size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                          </SidebarMenuButton>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <SidebarMenuSub>
+                            {item.children.map((child) => {
+                              const childHref = normalize(child.url);
+                              const childActive = childHref === activeHref;
+                              return (
+                                <SidebarMenuSubItem key={child.title}>
+                                  <SidebarMenuSubButton
+                                    asChild
+                                    isActive={childActive}
+                                    className="py-5 font-normal !text-gray-500 data-[active=true]:!font-bold data-[active=true]:!text-neutral-black_03"
+                                  >
+                                    <Link
+                                      href={childHref}
+                                      prefetch
+                                      onClick={handleNavClick}
+                                    >
+                                      <span>{child.title}</span>
+                                    </Link>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              );
+                            })}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </SidebarMenuItem>
+                    </Collapsible>
+                  );
+                }
+
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton

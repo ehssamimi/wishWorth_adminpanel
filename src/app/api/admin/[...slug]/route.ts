@@ -30,6 +30,11 @@ async function handler(request: Request, slug: string[], method: string) {
 
   const auth = request.headers.get("authorization");
   const hasBody = method === "POST" || method === "PUT" || method === "PATCH";
+  // Pass multipart bodies (file uploads) through as raw bytes with their
+  // original Content-Type (the boundary must be preserved); everything else
+  // keeps the JSON behavior.
+  const contentType = request.headers.get("content-type") ?? "";
+  const isMultipart = contentType.startsWith("multipart/form-data");
 
   try {
     const res = await fetch(url, {
@@ -37,9 +42,15 @@ async function handler(request: Request, slug: string[], method: string) {
       headers: {
         Accept: "application/json",
         ...(auth ? { Authorization: auth } : {}),
-        ...(hasBody ? { "Content-Type": "application/json" } : {}),
+        ...(hasBody
+          ? { "Content-Type": isMultipart ? contentType : "application/json" }
+          : {}),
       },
-      body: hasBody ? await request.text() : undefined,
+      body: hasBody
+        ? isMultipart
+          ? Buffer.from(await request.arrayBuffer())
+          : await request.text()
+        : undefined,
       cache: "no-store",
     });
 
