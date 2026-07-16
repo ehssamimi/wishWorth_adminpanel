@@ -17,7 +17,11 @@ import {
 } from "@/models/verifyEmailOtp";
 import type {
   AssetCatalog,
+  AssetPricePoint,
   CreateAssetPayload,
+  MarketDataStatus,
+  MarketRefreshSummary,
+  PagedAssets,
   UpdateAssetPayload,
 } from "@/models/asset";
 
@@ -256,6 +260,43 @@ export const assetsApi = {
     return api.delete<{ success: boolean; id: string }>(
       `/admin/assets/${encodeURIComponent(id)}`
     );
+  },
+  /** Paginated + fuzzy-searched catalog (misspellings still match). */
+  listPaged: async (params: {
+    page: number;
+    limit: number;
+    search?: string;
+  }): Promise<PagedAssets> => {
+    const qs = new URLSearchParams({
+      page: String(params.page),
+      limit: String(params.limit),
+    });
+    if (params.search?.trim()) qs.set("search", params.search.trim());
+    return api.get<PagedAssets>(`/admin/assets?${qs.toString()}`);
+  },
+  /** Move an asset to a 1-based priority; the rest renumber around it. */
+  setPriority: async (id: string, priority: number): Promise<AssetCatalog> => {
+    return api.patch<AssetCatalog>(
+      `/admin/assets/${encodeURIComponent(id)}/priority`,
+      { priority }
+    );
+  },
+};
+
+/** Market-data job control + price history (→ NestJS /api/admin/market-data). */
+export const marketDataApi = {
+  /** Fetch fresh prices from BrsApi now; replaces today's history snapshot. */
+  refresh: async (): Promise<MarketRefreshSummary> => {
+    return api.post<MarketRefreshSummary>("/admin/market-data/refresh");
+  },
+  status: async (): Promise<MarketDataStatus> => {
+    return api.get<MarketDataStatus>("/admin/market-data/status");
+  },
+  history: async (symbol: string, days: number): Promise<AssetPricePoint[]> => {
+    const data = await api.get<unknown>(
+      `/admin/market-data/history/${encodeURIComponent(symbol)}?days=${days}`
+    );
+    return Array.isArray(data) ? (data as AssetPricePoint[]) : [];
   },
 };
 

@@ -236,14 +236,18 @@ export function AssetModal({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="sortOrder">Sort order</Label>
+              <Label htmlFor="sortOrder">Priority</Label>
               <Input
                 id="sortOrder"
                 type="number"
+                min={1}
                 value={form.sortOrder}
                 onChange={(e) => set("sortOrder", e.target.value)}
-                placeholder="0"
+                placeholder="1"
               />
+              <p className="text-xs text-muted-foreground">
+                1 = shown first. Changing it reorders all other assets.
+              </p>
             </div>
             <div className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2">
               <Label htmlFor="isActive" className="cursor-pointer">

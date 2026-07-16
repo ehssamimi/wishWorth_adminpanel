@@ -31,6 +31,7 @@ import {
   IconChevronRight,
   IconChevronsLeft,
   IconChevronsRight,
+  IconDownload,
   IconGripVertical,
   IconLoader,
   IconChevronUp,
@@ -54,6 +55,7 @@ import {
 } from "@tanstack/react-table";
 
 import { Label } from "@/components/ui/label";
+import { SearchInput } from "@/components/search-input";
 import {
   Select,
   SelectContent,
@@ -94,6 +96,12 @@ export function DataTable({
   embedded = false,
   /** `plain`: light header row for dense admin tables inside a panel. */
   headerTone = "brand" as "brand" | "plain",
+  /** Show the search bar above the table (client-side, filters all columns). */
+  searchable = true,
+  searchPlaceholder = "Search...",
+  /** Show the CSV export button (exports the filtered rows). */
+  exportable = true,
+  exportFileName = "export",
 }: {
   data: unknown[];
   columns: ColumnDef<unknown>[];
@@ -117,6 +125,10 @@ export function DataTable({
   displayDragHandle?: boolean;
   embedded?: boolean;
   headerTone?: "brand" | "plain";
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  exportable?: boolean;
+  exportFileName?: string;
 }) {
   const [data, setData] = React.useState(() => initialData);
   // Add useEffect to sync with initialData changes
@@ -273,6 +285,42 @@ export function DataTable({
     filteredRowCount > 0 &&
     (effectivePageCount > 1 || serverHasExtraPages);
 
+  /**
+   * Export the current (filtered + sorted) rows as CSV. Uses every leaf
+   * column that reads a data field (accessorKey), skipping action columns.
+   * UTF-8 BOM keeps Persian/Arabic text intact when opened in Excel.
+   */
+  function handleExportCsv() {
+    const leafColumns = table
+      .getAllLeafColumns()
+      .filter((col) => "accessorKey" in col.columnDef);
+    const headers = leafColumns.map((col) => {
+      const h = col.columnDef.header;
+      return typeof h === "string" ? h : col.id;
+    });
+    const escape = (v: unknown): string => {
+      if (v == null) return "";
+      const s =
+        typeof v === "object"
+          ? JSON.stringify(v)
+          : String(v as string | number);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = table
+      .getFilteredRowModel()
+      .rows.map((row) =>
+        leafColumns.map((col) => escape(row.getValue(col.id))).join(",")
+      );
+    const csv = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${exportFileName}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (active && over && active.id !== over.id) {
@@ -293,6 +341,29 @@ export function DataTable({
   return (
     <div className="flex w-full flex-col justify-start gap-6">
       <div className="relative flex flex-col gap-4">
+        {(searchable || exportable) && !isLoading && (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            {searchable && (
+              <div className="max-w-sm flex-1">
+                <SearchInput
+                  placeholder={searchPlaceholder}
+                  onSearch={(q) => table.setGlobalFilter(q)}
+                />
+              </div>
+            )}
+            {exportable && (
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={filteredRowCount === 0}
+                className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-600 shadow-form-field transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card dark:text-foreground dark:hover:bg-muted sm:ml-auto sm:self-auto"
+              >
+                <IconDownload className="size-4" />
+                Export CSV
+              </button>
+            )}
+          </div>
+        )}
         <div
           className={cn(
             "relative overflow-hidden",

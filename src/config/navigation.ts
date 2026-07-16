@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
+import { ChartLine } from "lucide-react";
 import { DashboardIcon } from "@/components/icons/dashboard-icon";
 import { AssetsNavIcon } from "@/components/icons/assets-nav-icon";
 import { CustomersNavIcon } from "@/components/icons/customers-nav-icon";
@@ -31,6 +32,12 @@ export const navMainAdmin: NavMainItem[] = [
     pageTitle: "Assets",
     url: "/dashboard/assets",
     icon: AssetsNavIcon,
+  },
+  {
+    title: "Price History",
+    pageTitle: "Price History",
+    url: "/dashboard/price-history",
+    icon: ChartLine,
   },
   {
     title: "Wishes",
