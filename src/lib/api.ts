@@ -24,6 +24,11 @@ import type {
   PagedAssets,
   UpdateAssetPayload,
 } from "@/models/asset";
+import type {
+  DashboardStatsData,
+  UserGrowthResponse,
+  WishesPerDayResponse,
+} from "@/models/dashboardStats";
 
 // Generic API utility functions
 export const api = {
@@ -279,6 +284,23 @@ export const assetsApi = {
     return api.patch<AssetCatalog>(
       `/admin/assets/${encodeURIComponent(id)}/priority`,
       { priority }
+    );
+  },
+};
+
+/** Admin dashboard stats + charts (→ NestJS /api/admin/dashboard). */
+export const dashboardApi = {
+  stats: async (): Promise<DashboardStatsData> => {
+    return api.get<DashboardStatsData>("/admin/dashboard/stats");
+  },
+  userGrowth: async (days: number): Promise<UserGrowthResponse> => {
+    return api.get<UserGrowthResponse>(
+      `/admin/dashboard/user-growth?days=${days}`
+    );
+  },
+  wishesPerDay: async (days: number): Promise<WishesPerDayResponse> => {
+    return api.get<WishesPerDayResponse>(
+      `/admin/dashboard/wishes-per-day?days=${days}`
     );
   },
 };

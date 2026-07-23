@@ -1,25 +1,30 @@
-/** Summary strip on `/dashboard` from `GET /admin/dashboard`. */
+/** Summary cards on `/dashboard` from `GET /api/admin/dashboard/stats`. */
 export interface DashboardStatsData {
-  bookingsToday: number;
-  todaysRevenue: number;
-  newApplications: number;
-  reviewsToApprove: number;
+  totalUsers: number;
+  totalWishes: number;
+  totalSubscriptionUsers: number;
+  totalFunds: number;
 }
 
-export interface DashboardStatsResponse {
-  success: boolean;
-  data: DashboardStatsData;
-}
-
-export interface DashboardMetricsData {
+/** One point of `GET /api/admin/dashboard/user-growth?days=`. */
+export interface UserGrowthPoint {
   date: string;
-  sales: number;
+  newUsers: number;
+  totalUsers: number;
 }
 
-export interface DashboardMetricsResponse {
-  success: boolean;
-  data: {
-    range: string;
-    data: DashboardMetricsData[];
-  };
+export interface UserGrowthResponse {
+  days: number;
+  points: UserGrowthPoint[];
+}
+
+/** One point of `GET /api/admin/dashboard/wishes-per-day?days=`. */
+export interface WishesPerDayPoint {
+  date: string;
+  count: number;
+}
+
+export interface WishesPerDayResponse {
+  days: number;
+  points: WishesPerDayPoint[];
 }
