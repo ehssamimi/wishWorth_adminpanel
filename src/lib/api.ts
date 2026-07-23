@@ -203,6 +203,72 @@ export const usersApi = {
       ? (data as import("@/models/admin-user").AdminUser[])
       : [];
   },
+  listPaged: async (params: {
+    page: number;
+    limit: number;
+  }): Promise<
+    import("@/models/admin-user").PagedAdminData<
+      import("@/models/admin-user").AdminUser
+    >
+  > => {
+    const qs = new URLSearchParams({
+      page: String(params.page),
+      limit: String(params.limit),
+    });
+    return api.get(`/admin/users/paged/list?${qs.toString()}`);
+  },
+  detail: async (
+    id: string
+  ): Promise<import("@/models/admin-user").AdminUser> =>
+    api.get(`/admin/users/${encodeURIComponent(id)}`),
+  holdings: async (
+    id: string,
+    params: { page: number; limit: number }
+  ): Promise<
+    import("@/models/admin-user").PagedAdminData<
+      import("@/models/admin-user").UserHolding
+    >
+  > => {
+    const qs = new URLSearchParams({
+      page: String(params.page),
+      limit: String(params.limit),
+    });
+    return api.get(
+      `/admin/users/${encodeURIComponent(id)}/holdings?${qs.toString()}`
+    );
+  },
+  wishes: async (
+    id: string,
+    params: { page: number; limit: number }
+  ): Promise<
+    import("@/models/admin-user").PagedAdminData<
+      import("@/models/admin-user").UserWish
+    >
+  > => {
+    const qs = new URLSearchParams({
+      page: String(params.page),
+      limit: String(params.limit),
+    });
+    return api.get(
+      `/admin/users/${encodeURIComponent(id)}/wishes?${qs.toString()}`
+    );
+  },
+  funds: async (
+    id: string,
+    params: { page: number; limit: number }
+  ): Promise<
+    import("@/models/admin-user").PagedAdminData<
+      import("@/models/admin-user").UserFund
+    >
+  > => {
+    const qs = new URLSearchParams({
+      page: String(params.page),
+      limit: String(params.limit),
+    });
+    return api.get(
+      `/admin/users/${encodeURIComponent(id)}/funds?${qs.toString()}`
+    );
+  },
   remove: async (id: string): Promise<{ success: boolean; id: string }> => {
     return api.delete<{ success: boolean; id: string }>(
       `/admin/users/${encodeURIComponent(id)}`

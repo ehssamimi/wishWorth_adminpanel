@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
 import { DataTable } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -23,10 +24,15 @@ function formatDate(iso: string): string {
 }
 
 export default function UsersPage() {
-  const { data: users = [], isLoading } = useQuery({
-    queryKey: USERS_QUERY_KEY,
-    queryFn: usersApi.list,
+  const router = useRouter();
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(20);
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: [...USERS_QUERY_KEY, page, pageSize],
+    queryFn: () => usersApi.listPaged({ page, limit: pageSize }),
+    placeholderData: keepPreviousData,
   });
+  const users = data?.items ?? [];
 
   const columns = React.useMemo<ColumnDef<AdminUser>[]>(
     () => [
@@ -97,7 +103,20 @@ export default function UsersPage() {
         data={users}
         columns={columns as unknown as ColumnDef<unknown>[]}
         schema={null}
-        isLoading={isLoading}
+        isLoading={isLoading || isFetching}
+        onRowClick={(row) =>
+          router.push(`/dashboard/users/${(row as AdminUser).id}`)
+        }
+        serverPagination
+        totalPages={data?.totalPages ?? 1}
+        totalItemCount={data?.total ?? 0}
+        currentPage={page}
+        pageSize={pageSize}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
       />
     </div>
   );
