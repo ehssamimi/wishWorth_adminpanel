@@ -1,11 +1,14 @@
 /** A user row as returned by GET /admin/users. */
 export interface AdminUser {
   id: string;
-  email: string;
+  email: string | null;
   name: string;
   role: "USER" | "ADMIN" | string;
   avatarUrl: string | null;
   isPremium: boolean;
+  isGuest: boolean;
+  deviceOs: string | null;
+  deviceName: string | null;
   createdAt: string;
   updatedAt: string;
   _count?: {

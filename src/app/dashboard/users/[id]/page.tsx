@@ -220,8 +220,10 @@ export default function UserDetailPage() {
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2">
                 <h1 className="admin-page-title">
-                  {user?.name ||
-                    (userQuery.isLoading ? "Loading…" : "Unnamed user")}
+                  {user?.isGuest
+                    ? user.deviceName || "Unknown device"
+                    : user?.name ||
+                      (userQuery.isLoading ? "Loading…" : "Unnamed user")}
                 </h1>
                 {user?.isPremium ? (
                   <Badge variant="success">
@@ -231,7 +233,9 @@ export default function UserDetailPage() {
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Mail className="size-4" />
-                {user?.email ?? "—"}
+                {user?.isGuest
+                  ? user.deviceOs || "Unknown OS"
+                  : (user?.email ?? "—")}
               </div>
               <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <Badge variant="secondary">{user?.role ?? "—"}</Badge>

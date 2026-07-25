@@ -2,12 +2,20 @@
 
 import * as React from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { DataTable } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
-import { usersApi } from "@/lib/api";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { getApiErrorMessage, usersApi } from "@/lib/api";
 import type { AdminUser } from "@/models/admin-user";
 
 const USERS_QUERY_KEY = ["admin", "users"] as const;
@@ -25,14 +33,28 @@ function formatDate(iso: string): string {
 
 export default function UsersPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
+  const [deleting, setDeleting] = React.useState<AdminUser | null>(null);
   const { data, isLoading, isFetching } = useQuery({
     queryKey: [...USERS_QUERY_KEY, page, pageSize],
     queryFn: () => usersApi.listPaged({ page, limit: pageSize }),
     placeholderData: keepPreviousData,
   });
   const users = data?.items ?? [];
+
+  const deleteMutation = useMutation({
+    mutationFn: (user: AdminUser) => usersApi.remove(user.id),
+    onSuccess: async () => {
+      if (users.length === 1 && page > 1) {
+        setPage((current) => current - 1);
+      }
+      await queryClient.invalidateQueries({ queryKey: USERS_QUERY_KEY });
+      toast.success("User deleted");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
 
   const columns = React.useMemo<ColumnDef<AdminUser>[]>(
     () => [
@@ -41,11 +63,19 @@ export default function UsersPage() {
         header: "Name",
         cell: ({ row }) => (
           <span className="font-satoshi text-sm font-bold text-foreground">
-            {row.original.name}
+            {row.original.isGuest
+              ? row.original.deviceName || "Unknown device"
+              : row.original.name}
           </span>
         ),
       },
       { accessorKey: "email", header: "Email" },
+      {
+        id: "device",
+        header: "Device / OS",
+        cell: ({ row }) =>
+          row.original.isGuest ? row.original.deviceOs || "—" : "—",
+      },
       {
         accessorKey: "role",
         header: "Role",
@@ -86,6 +116,28 @@ export default function UsersPage() {
         header: "Joined",
         cell: ({ row }) => formatDate(row.original.createdAt),
       },
+      {
+        id: "actions",
+        header: "Actions",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              setDeleting(row.original);
+            }}
+            className="flex size-8 items-center justify-center rounded-md text-error-600 transition-colors hover:bg-error-100/80"
+            aria-label={`Delete ${
+              row.original.isGuest
+                ? row.original.deviceName || "guest user"
+                : row.original.name
+            }`}
+          >
+            <Trash2 className="size-4" />
+          </button>
+        ),
+      },
     ],
     []
   );
@@ -116,6 +168,31 @@ export default function UsersPage() {
         onPageSizeChange={(size) => {
           setPageSize(size);
           setPage(1);
+        }}
+        isUpdating={deleteMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={!!deleting}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        title="Delete user?"
+        description={
+          deleting
+            ? `This will permanently delete ${
+                deleting.isGuest
+                  ? deleting.deviceName || "this guest user"
+                  : deleting.name
+              } and all of their assets, wishes, funds, and history.`
+            : ""
+        }
+        confirmLabel="Yes, delete"
+        cancelLabel="Cancel"
+        onConfirm={async () => {
+          if (!deleting) return;
+          await deleteMutation.mutateAsync(deleting);
+          setDeleting(null);
         }}
       />
     </div>
