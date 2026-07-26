@@ -3,6 +3,8 @@ export interface AssetCatalog {
   id: string;
   symbol: string;
   kind: "crypto" | "fiat" | "gold" | string;
+  assetKindId: string | null;
+  assetKind?: AssetKind | null;
   unitPrice: number;
   nameEn: string;
   nameFa: string;
@@ -23,10 +25,20 @@ export interface AssetCatalog {
   brsId: number | null;
 }
 
+/** A managed asset category from Base Data. */
+export interface AssetKind {
+  id: string;
+  name: string;
+  imageUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Payload for creating a catalog asset. */
 export interface CreateAssetPayload {
   symbol: string;
   kind: string;
+  assetKindId: string;
   unitPrice?: number;
   nameEn: string;
   nameFa: string;

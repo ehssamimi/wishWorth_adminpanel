@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { IconLoader } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import {
@@ -24,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { assetKindsApi } from "@/lib/api";
 import type { AssetCatalog, CreateAssetPayload } from "@/models/asset";
 
 interface AssetModalProps {
@@ -37,6 +39,7 @@ interface AssetModalProps {
 type FormState = {
   symbol: string;
   kind: string;
+  assetKindId: string;
   unitPrice: string;
   nameEn: string;
   nameFa: string;
@@ -49,7 +52,8 @@ type FormState = {
 
 const EMPTY: FormState = {
   symbol: "",
-  kind: "crypto",
+  kind: "",
+  assetKindId: "",
   unitPrice: "0",
   nameEn: "",
   nameFa: "",
@@ -68,13 +72,23 @@ export function AssetModal({
 }: AssetModalProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [form, setForm] = React.useState<FormState>(EMPTY);
+  const {
+    data: assetKinds = [],
+    isLoading: kindsLoading,
+    isError: kindsError,
+  } = useQuery({
+    queryKey: ["admin", "asset-kinds", "all"],
+    queryFn: assetKindsApi.listAll,
+    enabled: isOpen,
+  });
 
   React.useEffect(() => {
     if (!isOpen) return;
     if (editingAsset) {
       setForm({
         symbol: editingAsset.symbol,
-        kind: editingAsset.kind || "crypto",
+        kind: editingAsset.kind || "",
+        assetKindId: editingAsset.assetKindId || "",
         unitPrice: String(editingAsset.unitPrice ?? 0),
         nameEn: editingAsset.nameEn,
         nameFa: editingAsset.nameFa,
@@ -89,6 +103,23 @@ export function AssetModal({
     }
   }, [isOpen, editingAsset]);
 
+  React.useEffect(() => {
+    if (!isOpen || assetKinds.length === 0 || form.assetKindId) return;
+    const matchingKind = editingAsset
+      ? assetKinds.find(
+          (category) =>
+            category.name.toLowerCase() === editingAsset.kind.toLowerCase()
+        )
+      : assetKinds[0];
+    if (matchingKind) {
+      setForm((previous) => ({
+        ...previous,
+        assetKindId: matchingKind.id,
+        kind: matchingKind.name.toLowerCase(),
+      }));
+    }
+  }, [assetKinds, editingAsset, form.assetKindId, isOpen]);
+
   const isEditing = !!editingAsset;
 
   const set = (key: keyof FormState, value: string | boolean) =>
@@ -98,12 +129,13 @@ export function AssetModal({
     e.preventDefault();
     if (
       !form.symbol.trim() ||
+      !form.assetKindId ||
       !form.nameEn.trim() ||
       !form.nameFa.trim() ||
       !form.nameTr.trim() ||
       !form.nameAr.trim()
     ) {
-      toast.error("Symbol and all four names are required.");
+      toast.error("Category, symbol, and all four names are required.");
       return;
     }
     setIsSubmitting(true);
@@ -111,6 +143,7 @@ export function AssetModal({
       await onSubmit({
         symbol: form.symbol.trim().toUpperCase(),
         kind: form.kind,
+        assetKindId: form.assetKindId,
         unitPrice: Number.isFinite(Number(form.unitPrice))
           ? Number(form.unitPrice)
           : 0,
@@ -163,15 +196,43 @@ export function AssetModal({
             </div>
             <div className="space-y-2">
               <Label htmlFor="kind">Kind</Label>
-              <Select value={form.kind} onValueChange={(v) => set("kind", v)}>
+              <Select
+                value={form.assetKindId}
+                onValueChange={(id) => {
+                  const category = assetKinds.find((item) => item.id === id);
+                  setForm((previous) => ({
+                    ...previous,
+                    assetKindId: id,
+                    kind: category?.name.toLowerCase() ?? previous.kind,
+                  }));
+                }}
+                disabled={kindsLoading || assetKinds.length === 0}
+                required
+              >
                 <SelectTrigger id="kind">
-                  <SelectValue placeholder="Select kind" />
+                  <SelectValue
+                    placeholder={
+                      kindsLoading ? "Loading categories…" : "Select category"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="crypto">Crypto</SelectItem>
-                  <SelectItem value="fiat">Fiat</SelectItem>
+                  {assetKinds.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              {kindsError ? (
+                <p className="text-xs text-error-600">
+                  Categories could not be loaded. Close the form and try again.
+                </p>
+              ) : assetKinds.length === 0 && !kindsLoading ? (
+                <p className="text-xs text-muted-foreground">
+                  Create an asset category in Base Data before saving an asset.
+                </p>
+              ) : null}
             </div>
           </div>
 

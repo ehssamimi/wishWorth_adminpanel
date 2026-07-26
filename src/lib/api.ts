@@ -17,6 +17,7 @@ import {
 } from "@/models/verifyEmailOtp";
 import type {
   AssetCatalog,
+  AssetKind,
   AssetPricePoint,
   CreateAssetPayload,
   MarketDataStatus,
@@ -355,6 +356,14 @@ export const assetsApi = {
 };
 
 /** Admin dashboard stats + charts (→ NestJS /api/admin/dashboard). */
+/** Managed asset categories used by the asset create/edit dropdown. */
+export const assetKindsApi = {
+  listAll: async (): Promise<AssetKind[]> => {
+    const data = await api.get<unknown>("/admin/asset-kinds?all=true");
+    return Array.isArray(data) ? (data as AssetKind[]) : [];
+  },
+};
+
 export const dashboardApi = {
   stats: async (): Promise<DashboardStatsData> => {
     return api.get<DashboardStatsData>("/admin/dashboard/stats");
