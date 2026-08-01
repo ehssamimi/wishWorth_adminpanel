@@ -8,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 
 import { DataTable } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { usersApi } from "@/lib/api";
 import type { UserFund, UserHolding, UserWish } from "@/models/admin-user";
 
@@ -214,16 +215,20 @@ export default function UserDetailPage() {
         <div className="absolute inset-y-0 right-0 w-1/3 bg-[radial-gradient(circle_at_center,var(--color-primary)_0,transparent_68%)] opacity-10" />
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
-            <div className="grid size-14 place-items-center rounded-2xl border bg-muted">
-              <UserRound className="size-6 text-muted-foreground" />
-            </div>
+            <Avatar className="size-14 rounded-2xl border bg-muted">
+              {user?.avatarUrl ? (
+                <AvatarImage src={user.avatarUrl} alt="" />
+              ) : null}
+              <AvatarFallback className="rounded-2xl">
+                <UserRound className="size-6 text-muted-foreground" />
+              </AvatarFallback>
+            </Avatar>
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2">
                 <h1 className="admin-page-title">
-                  {user?.isGuest
-                    ? user.deviceName || "Unknown device"
-                    : user?.name ||
-                      (userQuery.isLoading ? "Loading…" : "Unnamed user")}
+                  {user?.name?.trim() ||
+                    user?.deviceName?.trim() ||
+                    (userQuery.isLoading ? "Loading…" : "Unnamed user")}
                 </h1>
                 {user?.isPremium ? (
                   <Badge variant="success">
@@ -233,9 +238,7 @@ export default function UserDetailPage() {
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Mail className="size-4" />
-                {user?.isGuest
-                  ? user.deviceOs || "Unknown OS"
-                  : (user?.email ?? "—")}
+                {user?.email?.trim() || user?.deviceOs?.trim() || "—"}
               </div>
               <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <Badge variant="secondary">{user?.role ?? "—"}</Badge>

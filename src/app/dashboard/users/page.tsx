@@ -14,6 +14,7 @@ import { toast } from "sonner";
 
 import { DataTable } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { getApiErrorMessage, usersApi } from "@/lib/api";
 import type { AdminUser } from "@/models/admin-user";
@@ -29,6 +30,14 @@ function formatDate(iso: string): string {
         month: "short",
         day: "numeric",
       });
+}
+
+function displayName(user: AdminUser): string {
+  return user.name?.trim() || user.deviceName?.trim() || "Unknown user";
+}
+
+function displayEmail(user: AdminUser): string {
+  return user.email?.trim() || user.deviceOs?.trim() || "—";
 }
 
 export default function UsersPage() {
@@ -61,15 +70,30 @@ export default function UsersPage() {
       {
         accessorKey: "name",
         header: "Name",
-        cell: ({ row }) => (
-          <span className="font-satoshi text-sm font-bold text-foreground">
-            {row.original.isGuest
-              ? row.original.deviceName || "Unknown device"
-              : row.original.name}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const name = displayName(row.original);
+          return (
+            <div className="flex items-center gap-2.5">
+              <Avatar className="size-8">
+                {row.original.avatarUrl ? (
+                  <AvatarImage src={row.original.avatarUrl} alt="" />
+                ) : null}
+                <AvatarFallback>
+                  {name.slice(0, 1).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className="font-satoshi text-sm font-bold text-foreground">
+                {name}
+              </span>
+            </div>
+          );
+        },
       },
-      { accessorKey: "email", header: "Email" },
+      {
+        accessorKey: "email",
+        header: "Email",
+        cell: ({ row }) => displayEmail(row.original),
+      },
       {
         id: "device",
         header: "Device / OS",
@@ -128,11 +152,7 @@ export default function UsersPage() {
               setDeleting(row.original);
             }}
             className="flex size-8 items-center justify-center rounded-md text-error-600 transition-colors hover:bg-error-100/80"
-            aria-label={`Delete ${
-              row.original.isGuest
-                ? row.original.deviceName || "guest user"
-                : row.original.name
-            }`}
+            aria-label={`Delete ${displayName(row.original)}`}
           >
             <Trash2 className="size-4" />
           </button>
@@ -180,11 +200,9 @@ export default function UsersPage() {
         title="Delete user?"
         description={
           deleting
-            ? `This will permanently delete ${
-                deleting.isGuest
-                  ? deleting.deviceName || "this guest user"
-                  : deleting.name
-              } and all of their assets, wishes, funds, and history.`
+            ? `This will permanently delete ${displayName(
+                deleting
+              )} and all of their assets, wishes, funds, and history.`
             : ""
         }
         confirmLabel="Yes, delete"
