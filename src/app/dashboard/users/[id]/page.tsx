@@ -3,14 +3,19 @@
 import * as React from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ArrowLeft, Crown, Mail, UserRound } from "lucide-react";
+import { ArrowLeft, Crown, ExternalLink, Mail, UserRound } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
 import { DataTable } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { usersApi } from "@/lib/api";
-import type { UserFund, UserHolding, UserWish } from "@/models/admin-user";
+import type {
+  AdminUser,
+  UserFund,
+  UserHolding,
+  UserWish,
+} from "@/models/admin-user";
 
 const currency = new Intl.NumberFormat(undefined, {
   style: "currency",
@@ -19,6 +24,106 @@ const currency = new Intl.NumberFormat(undefined, {
 });
 
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+const dateTime = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+function DetailItem({
+  label,
+  value,
+}: {
+  label: string;
+  value: React.ReactNode;
+}) {
+  return (
+    <div className="min-w-0 rounded-xl border bg-muted/30 px-4 py-3">
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+      </div>
+      <div className="mt-1 break-words text-sm font-medium text-foreground">
+        {value || "—"}
+      </div>
+    </div>
+  );
+}
+
+function AccountDetails({ user }: { user: AdminUser }) {
+  const providers = user.externalAccounts ?? [];
+  return (
+    <section className="rounded-2xl border bg-card p-5">
+      <div className="mb-4">
+        <h2 className="font-satoshi text-base font-bold">Account details</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Identity, device, login method, and account metadata.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <DetailItem label="Full name" value={user.name} />
+        <DetailItem label="Email" value={user.email} />
+        <DetailItem label="Role" value={user.role} />
+        <DetailItem
+          label="Account type"
+          value={user.isGuest ? "Guest" : "Registered"}
+        />
+        <DetailItem label="Plan" value={user.isPremium ? "Premium" : "Free"} />
+        <DetailItem
+          label="Login providers"
+          value={
+            providers.length ? (
+              <div className="flex flex-wrap gap-1.5">
+                {providers.map((account) => (
+                  <Badge
+                    key={`${account.provider}-${account.createdAt}`}
+                    variant="secondary"
+                  >
+                    {account.provider}
+                  </Badge>
+                ))}
+              </div>
+            ) : user.email ? (
+              "Email / password"
+            ) : (
+              "Guest device"
+            )
+          }
+        />
+        <DetailItem label="Device name" value={user.deviceName} />
+        <DetailItem label="Operating system" value={user.deviceOs} />
+        <DetailItem label="Device ID" value={user.deviceId ?? "Not retained"} />
+        <DetailItem
+          label="User ID"
+          value={<span className="font-mono text-xs">{user.id}</span>}
+        />
+        <DetailItem
+          label="Created"
+          value={dateTime.format(new Date(user.createdAt))}
+        />
+        <DetailItem
+          label="Last updated"
+          value={dateTime.format(new Date(user.updatedAt))}
+        />
+      </div>
+    </section>
+  );
+}
+
+function safeWishLinks(wish: UserWish): string[] {
+  const candidates = [wish.sourceUrl, ...(wish.urls ?? [])];
+  const unique = new Set<string>();
+  for (const candidate of candidates) {
+    if (!candidate || unique.has(candidate)) continue;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        unique.add(parsed.toString());
+      }
+    } catch {
+      // Ignore malformed and non-web URLs rather than rendering unsafe links.
+    }
+  }
+  return [...unique];
+}
 
 function ResourceTable({
   title,
@@ -161,6 +266,36 @@ export default function UserDetailPage() {
         header: "Linked funds",
         cell: ({ row }) => row.original.wishFunds.length,
       },
+      {
+        id: "links",
+        header: "Wish links",
+        cell: ({ row }) => {
+          const links = safeWishLinks(row.original);
+          return links.length ? (
+            <div className="flex max-w-72 flex-col gap-1.5">
+              {links.map((url, index) => (
+                <a
+                  key={url}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                  title={url}
+                  className="flex items-center gap-1.5 truncate text-xs font-medium text-primary hover:underline"
+                >
+                  <ExternalLink className="size-3.5 shrink-0" />
+                  <span className="truncate">
+                    {links.length > 1 ? `Link ${index + 1}: ` : ""}
+                    {url}
+                  </span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          );
+        },
+      },
     ],
     []
   );
@@ -269,6 +404,8 @@ export default function UserDetailPage() {
           </div>
         </div>
       </header>
+
+      {user ? <AccountDetails user={user} /> : null}
 
       <ResourceTable
         title="Asset holdings"

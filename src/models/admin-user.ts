@@ -9,6 +9,11 @@ export interface AdminUser {
   isGuest: boolean;
   deviceOs: string | null;
   deviceName: string | null;
+  deviceId?: string | null;
+  externalAccounts?: Array<{
+    provider: "GOOGLE" | "APPLE" | string;
+    createdAt: string;
+  }>;
   createdAt: string;
   updatedAt: string;
   _count?: {
@@ -52,6 +57,8 @@ export interface UserWish {
   price: number;
   saved: number;
   imageUrl: string;
+  sourceUrl?: string | null;
+  urls?: string[];
   wishFunds: Array<{ fundId: string }>;
 }
 
