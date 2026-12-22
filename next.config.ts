@@ -5,19 +5,20 @@ const backendOrigin = normalizeBackendApiOrigin(
   process.env.NEXT_PUBLIC_API_URL
 );
 
-function backendHostnameForImages(): string | undefined {
+function backendUrlForImages(): URL | undefined {
   if (!backendOrigin) return undefined;
   try {
     const href = backendOrigin.includes("://")
       ? backendOrigin
       : `http://${backendOrigin}`;
-    return new URL(href).hostname;
+    const url = new URL(href);
+    if (url.protocol === "http:" || url.protocol === "https:") return url;
   } catch {
     return undefined;
   }
 }
 
-const backendImageHost = backendHostnameForImages();
+const backendImageUrl = backendUrlForImages();
 
 const nextConfig: NextConfig = {
   // Keep Turbopack module resolution inside this app instead of the parent workspace.
@@ -66,12 +67,21 @@ const nextConfig: NextConfig = {
         hostname: "3.89.211.92",
         pathname: "/storage/categories/**",
       },
-      ...(backendImageHost
+      ...(backendImageUrl
         ? [
             {
               protocol: "http" as const,
-              hostname: backendImageHost,
+              hostname: backendImageUrl.hostname,
               pathname: "/storage/categories/**",
+            },
+            {
+              protocol:
+                backendImageUrl.protocol === "https:"
+                  ? ("https" as const)
+                  : ("http" as const),
+              hostname: backendImageUrl.hostname,
+              port: backendImageUrl.port,
+              pathname: "/uploads/**",
             },
           ]
         : []),
