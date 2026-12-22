@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
-import { ChartLine, Database } from "lucide-react";
+import { ChartLine, Database, Globe } from "lucide-react";
 import { DashboardIcon } from "@/components/icons/dashboard-icon";
 import { AssetsNavIcon } from "@/components/icons/assets-nav-icon";
 import { CustomersNavIcon } from "@/components/icons/customers-nav-icon";
@@ -53,6 +53,21 @@ export const navMainAdmin: NavMainItem[] = [
     pageTitle: "Wishes",
     url: "/dashboard/wishes",
     icon: WishesNavIcon,
+  },
+  {
+    title: "Landing",
+    url: "/dashboard/landing",
+    icon: Globe,
+    children: [
+      {
+        title: "Contact Inbox",
+        url: "/dashboard/landing/contacts",
+      },
+      {
+        title: "Android Releases",
+        url: "/dashboard/landing/android",
+      },
+    ],
   },
   {
     title: "Base Data",
