@@ -1,17 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-
 import { AssetPriceHistory } from "@/components/asset-price-history";
-import { assetsApi } from "@/lib/api";
 
 /** Standalone price-history page (sidebar: Assets → Price History). */
 export default function PriceHistoryPage() {
-  const { data: assets = [], isLoading } = useQuery({
-    queryKey: ["admin", "assets"],
-    queryFn: assetsApi.list,
-  });
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -22,13 +14,7 @@ export default function PriceHistoryPage() {
         </p>
       </div>
 
-      {isLoading ? (
-        <div className="flex h-72 items-center justify-center text-sm text-muted-foreground">
-          Loading assets…
-        </div>
-      ) : (
-        <AssetPriceHistory assets={assets} />
-      )}
+      <AssetPriceHistory />
     </div>
   );
 }

@@ -46,7 +46,6 @@ import {
 } from "@/components/ui/select";
 import { marketDataApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import type { AssetCatalog } from "@/models/asset";
 
 type Currency = "usd" | "toman" | "try";
 
@@ -82,29 +81,28 @@ function formatPrice(value: number, currency: Currency): string {
 }
 
 /** "Price History" tab: pick an asset and chart its daily snapshots. */
-export function AssetPriceHistory({ assets }: { assets: AssetCatalog[] }) {
-  const sorted = React.useMemo(
-    () => [...assets].sort((a, b) => a.symbol.localeCompare(b.symbol)),
-    [assets]
-  );
-
-  const [symbol, setSymbol] = React.useState<string>("");
+export function AssetPriceHistory() {
+  const [preferredSymbol, setSymbol] = React.useState<string>("");
   const [days, setDays] = React.useState(30);
   const [currency, setCurrency] = React.useState<Currency>("usd");
   const [pickerOpen, setPickerOpen] = React.useState(false);
 
-  // Default to BTC when available, else the first asset.
-  React.useEffect(() => {
-    if (!symbol && sorted.length) {
-      setSymbol(
-        sorted.find((a) => a.symbol === "BTC")?.symbol ?? sorted[0].symbol
-      );
-    }
-  }, [symbol, sorted]);
+  const assetsQuery = useQuery({
+    queryKey: ["admin", "market-history", "assets", days],
+    queryFn: () => marketDataApi.historyAssets(days),
+  });
+  const assets = assetsQuery.data ?? [];
+  const selected =
+    assets.find((asset) => asset.symbol === preferredSymbol) ??
+    assets.find((asset) => asset.symbol === "BTC") ??
+    assets[0];
+  const symbol = selected?.symbol ?? "";
 
-  const selected = sorted.find((a) => a.symbol === symbol);
-
-  const { data: points = [], isLoading } = useQuery({
+  const {
+    data: points = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["admin", "market-history", symbol, days],
     queryFn: () => marketDataApi.history(symbol, days),
     enabled: !!symbol,
@@ -172,7 +170,7 @@ export function AssetPriceHistory({ assets }: { assets: AssetCatalog[] }) {
                   <CommandList className="max-h-72">
                     <CommandEmpty>No asset found.</CommandEmpty>
                     <CommandGroup>
-                      {sorted.map((a) => (
+                      {assets.map((a) => (
                         <CommandItem
                           key={a.id}
                           value={`${a.symbol} ${a.nameEn} ${a.nameFa}`}
@@ -234,16 +232,18 @@ export function AssetPriceHistory({ assets }: { assets: AssetCatalog[] }) {
       </CardHeader>
 
       <CardContent>
-        {isLoading ? (
+        {assetsQuery.isError || isError ? (
+          <div className="flex h-72 items-center justify-center text-sm text-muted-foreground">
+            Could not load price history.
+          </div>
+        ) : assetsQuery.isLoading || isLoading ? (
           <div className="flex h-72 items-center justify-center text-sm text-muted-foreground">
             Loading history…
           </div>
         ) : chartData.length === 0 ? (
           <div className="flex h-72 flex-col items-center justify-center gap-1 text-center">
-            <p className="text-sm font-medium">No history yet</p>
-            <p className="text-sm text-muted-foreground">
-              Run “Update Prices” to record the first snapshot — one point is
-              stored per asset per day.
+            <p className="text-sm font-medium">
+              No price history in this period
             </p>
           </div>
         ) : (

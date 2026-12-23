@@ -382,6 +382,10 @@ export const dashboardApi = {
 
 /** Market-data job control + price history (→ NestJS /api/admin/market-data). */
 export const marketDataApi = {
+  historyAssets: (days: number) =>
+    api.get<Pick<AssetCatalog, "id" | "symbol" | "nameEn" | "nameFa">[]>(
+      `/admin/market-data/history-assets?days=${days}`
+    ),
   /** Fetch fresh prices from BrsApi now; replaces today's history snapshot. */
   refresh: async (): Promise<MarketRefreshSummary> => {
     return api.post<MarketRefreshSummary>("/admin/market-data/refresh");
