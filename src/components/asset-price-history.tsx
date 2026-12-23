@@ -86,6 +86,14 @@ export function AssetPriceHistory() {
   const [days, setDays] = React.useState(30);
   const [currency, setCurrency] = React.useState<Currency>("usd");
   const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [assetSearch, setAssetSearch] = React.useState("");
+  const assetListRef = React.useRef<HTMLDivElement>(null);
+
+  React.useLayoutEffect(() => {
+    if (pickerOpen && assetListRef.current) {
+      assetListRef.current.scrollTop = 0;
+    }
+  }, [assetSearch, pickerOpen]);
 
   const assetsQuery = useQuery({
     queryKey: ["admin", "market-history", "assets", days],
@@ -166,8 +174,12 @@ export function AssetPriceHistory() {
               </PopoverTrigger>
               <PopoverContent className="w-[280px] p-0" align="start">
                 <Command>
-                  <CommandInput placeholder="Search asset…" />
-                  <CommandList className="max-h-72">
+                  <CommandInput
+                    placeholder="Search asset…"
+                    value={assetSearch}
+                    onValueChange={setAssetSearch}
+                  />
+                  <CommandList ref={assetListRef} className="max-h-72">
                     <CommandEmpty>No asset found.</CommandEmpty>
                     <CommandGroup>
                       {assets.map((a) => (
