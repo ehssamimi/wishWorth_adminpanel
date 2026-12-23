@@ -11,6 +11,8 @@ import {
 import { Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { DataTable } from "@/components/data-table";
 import { AssetModal } from "@/components/asset-modal";
@@ -23,6 +25,13 @@ import { cn } from "@/lib/utils";
 import type { AssetCatalog, CreateAssetPayload } from "@/models/asset";
 
 const ASSETS_QUERY_KEY = ["admin", "assets"] as const;
+const ASSETS_PATH = "/dashboard/assets";
+const PRICE_HISTORY_PATH = "/dashboard/price-history";
+
+function positiveInteger(value: string | null, fallback: number) {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number > 0 ? number : fallback;
+}
 
 function fmt(value: number | undefined | null, maxDigits = 2): string {
   const n = value ?? 0;
@@ -31,11 +40,49 @@ function fmt(value: number | undefined | null, maxDigits = 2): string {
 }
 
 export default function AssetsPage() {
-  const queryClient = useQueryClient();
+  return (
+    <React.Suspense fallback={<p>Loading assets…</p>}>
+      <AssetsList />
+    </React.Suspense>
+  );
+}
 
-  const [page, setPage] = React.useState(1);
-  const [pageSize, setPageSize] = React.useState(20);
-  const [search, setSearch] = React.useState("");
+function AssetsList() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const page = positiveInteger(searchParams.get("page"), 1);
+  const pageSize = Math.min(
+    100,
+    positiveInteger(searchParams.get("limit"), 20)
+  );
+  const search = searchParams.get("search") ?? "";
+  const listQuery = new URLSearchParams({
+    page: String(page),
+    limit: String(pageSize),
+    search,
+  }).toString();
+  const historyLink = React.useCallback(
+    (symbol: string) => {
+      const params = new URLSearchParams(listQuery);
+      params.set("symbol", symbol);
+      return `${PRICE_HISTORY_PATH}?${params}`;
+    },
+    [listQuery]
+  );
+  const updateList = (
+    nextPage: number,
+    nextSize: number,
+    nextSearch: string
+  ) => {
+    const params = new URLSearchParams({
+      page: String(nextPage),
+      limit: String(nextSize),
+      search: nextSearch,
+    });
+    window.history.replaceState(null, "", `${ASSETS_PATH}?${params}`);
+  };
 
   const { data, isLoading, isFetching } = useQuery({
     queryKey: [...ASSETS_QUERY_KEY, "paged", page, pageSize, search],
@@ -111,14 +158,18 @@ export default function AssetsPage() {
         accessorKey: "symbol",
         header: "Symbol",
         cell: ({ row }) => (
-          <div className="flex flex-col">
-            <span className="font-satoshi text-sm font-bold text-foreground">
+          <Link
+            href={historyLink(row.original.symbol)}
+            onClick={(event) => event.stopPropagation()}
+            className="group flex w-fit flex-col"
+          >
+            <span className="font-satoshi text-sm font-bold text-foreground group-hover:underline">
               {row.original.symbol}
             </span>
             <span className="text-xs text-muted-foreground">
               {row.original.nameEn}
             </span>
-          </div>
+          </Link>
         ),
       },
       {
@@ -197,7 +248,10 @@ export default function AssetsPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => openEdit(row.original)}
+              onClick={(event) => {
+                event.stopPropagation();
+                openEdit(row.original);
+              }}
               className="flex size-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-muted hover:text-gray-900 dark:hover:text-foreground"
               aria-label={`Edit ${row.original.symbol}`}
             >
@@ -205,7 +259,10 @@ export default function AssetsPage() {
             </button>
             <button
               type="button"
-              onClick={() => setDeleting(row.original)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setDeleting(row.original);
+              }}
               className="flex size-8 items-center justify-center rounded-md text-error-600 transition-colors hover:bg-error-100/80"
               aria-label={`Delete ${row.original.symbol}`}
             >
@@ -215,7 +272,7 @@ export default function AssetsPage() {
         ),
       },
     ],
-    []
+    [historyLink]
   );
 
   return (
@@ -258,11 +315,11 @@ export default function AssetsPage() {
 
       <div className="max-w-sm">
         <SearchInput
+          defaultValue={search}
           placeholder="Fuzzy search — try BILINONS_NETWKR…"
           isLoading={isFetching}
           onSearch={(q) => {
-            setSearch(q);
-            setPage(1);
+            if (q !== search) updateList(1, pageSize, q);
           }}
         />
       </div>
@@ -272,6 +329,9 @@ export default function AssetsPage() {
         columns={columns as unknown as ColumnDef<unknown>[]}
         schema={null}
         isLoading={isLoading}
+        onRowClick={(asset) =>
+          router.push(historyLink((asset as AssetCatalog).symbol))
+        }
         searchable={false}
         exportFileName="asset-catalog"
         serverPagination
@@ -279,11 +339,8 @@ export default function AssetsPage() {
         totalItemCount={data?.total}
         currentPage={page}
         pageSize={pageSize}
-        onPageChange={setPage}
-        onPageSizeChange={(size) => {
-          setPageSize(size);
-          setPage(1);
-        }}
+        onPageChange={(nextPage) => updateList(nextPage, pageSize, search)}
+        onPageSizeChange={(size) => updateList(1, size, search)}
         isUpdating={
           saveMutation.isPending ||
           deleteMutation.isPending ||

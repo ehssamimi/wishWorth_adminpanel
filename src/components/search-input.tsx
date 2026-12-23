@@ -8,6 +8,7 @@ const DEBOUNCE_MS = 600;
 interface SearchInputProps {
   onSearch: (query: string) => void;
   placeholder?: string;
+  defaultValue?: string;
   disabled?: boolean;
   isLoading?: boolean;
   className?: string;
@@ -17,11 +18,12 @@ export const SearchInput = React.memo(
   ({
     onSearch,
     placeholder = "Search...",
+    defaultValue = "",
     disabled = false,
     isLoading = false,
     className = "",
   }: SearchInputProps) => {
-    const [localValue, setLocalValue] = useState("");
+    const [localValue, setLocalValue] = useState(defaultValue);
     const [isPending, setIsPending] = useState(false);
     // Keep a ref so the effect never needs onSearch as a dependency.
     // This prevents the debounce timer from resetting on every parent re-render.

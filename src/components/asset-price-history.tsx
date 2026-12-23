@@ -81,9 +81,15 @@ function formatPrice(value: number, currency: Currency): string {
 }
 
 /** "Price History" tab: pick an asset and chart its daily snapshots. */
-export function AssetPriceHistory() {
-  const [preferredSymbol, setSymbol] = React.useState<string>("");
-  const [days, setDays] = React.useState(30);
+export function AssetPriceHistory({
+  initialSymbol = "",
+}: {
+  initialSymbol?: string;
+}) {
+  const [preferredSymbol, setSymbol] = React.useState(
+    initialSymbol.toUpperCase()
+  );
+  const [days, setDays] = React.useState(initialSymbol ? 3650 : 30);
   const [currency, setCurrency] = React.useState<Currency>("usd");
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [assetSearch, setAssetSearch] = React.useState("");
@@ -100,11 +106,11 @@ export function AssetPriceHistory() {
     queryFn: () => marketDataApi.historyAssets(days),
   });
   const assets = assetsQuery.data ?? [];
-  const selected =
-    assets.find((asset) => asset.symbol === preferredSymbol) ??
-    assets.find((asset) => asset.symbol === "BTC") ??
-    assets[0];
-  const symbol = selected?.symbol ?? "";
+  const symbol =
+    preferredSymbol ||
+    (assets.find((asset) => asset.symbol === "BTC") ?? assets[0])?.symbol ||
+    "";
+  const selected = assets.find((asset) => asset.symbol === symbol);
 
   const {
     data: points = [],
@@ -142,7 +148,11 @@ export function AssetPriceHistory() {
             <CardTitle className="flex items-center gap-2">
               <LineChartIcon className="size-4" />
               Price history
-              {selected ? ` — ${selected.nameEn} (${selected.symbol})` : ""}
+              {selected
+                ? ` - ${selected.nameEn} (${symbol})`
+                : symbol
+                  ? ` - ${symbol}`
+                  : ""}
             </CardTitle>
             <CardDescription>
               {last
@@ -167,7 +177,7 @@ export function AssetPriceHistory() {
                   <span className="truncate">
                     {selected
                       ? `${selected.symbol} — ${selected.nameEn}`
-                      : "Select asset"}
+                      : symbol || "Select asset"}
                   </span>
                   <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
                 </Button>
